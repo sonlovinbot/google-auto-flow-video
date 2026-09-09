@@ -29,8 +29,13 @@ import {
 } from "./utils.js";
 import { startScanner, stopScanner } from "./scanner.js";
 import { getImage } from "./db.js";
+import {
+  FLOW_HOME_URL,
+  isFlowHomeUrl,
+  isFlowProjectUrl,
+  isFlowUrl,
+} from "./flow-url.js";
 
-const FLOW_HOME_URL = "https://labs.google/fx/tools/flow";
 const NAVIGATION_TIMEOUT_MS = 60000;
 
 /**
@@ -316,9 +321,7 @@ async function openProjectPage(continueCurrentProject) {
   const currentTab = continueCurrentProject
     ? await chrome.tabs.get(state.flowTabId)
     : null;
-  const canContinue = Boolean(
-    currentTab?.url?.includes("/tools/flow/project"),
-  );
+  const canContinue = isFlowProjectUrl(currentTab?.url);
 
   if (canContinue) {
     state.currentProjectId = getProjectIdFromUrl(currentTab.url);
@@ -369,13 +372,13 @@ function waitForFlowHomepage() {
   return new Promise((resolve, reject) => {
     const listener = (tabId, changeInfo, tab) => {
       if (tabId !== state.flowTabId || changeInfo.status !== "complete") return;
-      if (tab.url?.includes("/tools/flow") && !tab.url?.includes("/project")) {
+      if (isFlowHomeUrl(tab.url)) {
         chrome.tabs.onUpdated.removeListener(listener);
         resolve();
         return;
       }
       if (
-        !tab.url?.includes("/tools/flow") &&
+        !isFlowUrl(tab.url) &&
         !tab.url?.includes("accounts.google.com")
       ) {
         chrome.tabs.onUpdated.removeListener(listener);
@@ -398,12 +401,12 @@ function waitForProjectPage() {
   return new Promise((resolve, reject) => {
     const listener = (tabId, changeInfo, tab) => {
       if (tabId !== state.flowTabId || changeInfo.status !== "complete") return;
-      if (tab.url?.includes("/project/")) {
+      if (isFlowProjectUrl(tab.url)) {
         chrome.tabs.onUpdated.removeListener(listener);
         resolve();
         return;
       }
-      if (tab.url?.includes("/tools/flow")) {
+      if (isFlowHomeUrl(tab.url)) {
         chrome.tabs.onUpdated.removeListener(listener);
         reject(new Error(i18n("log_fail_nav_from_homepage")));
         return;

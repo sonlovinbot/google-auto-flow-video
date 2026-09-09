@@ -16,7 +16,7 @@ hàng đợi, gửi prompt, tải ảnh tham chiếu và tự động lưu video
 - Giao diện side panel gồm bốn khu vực: Tạo, Hàng đợi, Nhật ký và Cài đặt.
 - Hỗ trợ giao diện tiếng Việt và tiếng Anh.
 
-## Tương thích giao diện Flow 8.5.0
+## Tương thích giao diện Flow 8.5.1
 
 - Hỗ trợ trình soạn thảo prompt Slate hiện tại thay cho giao diện `textarea` cũ.
 - Hỗ trợ Frames, Omni Flash, Veo 3.1 Lite/Fast/Quality, tỷ lệ 9:16 và 16:9,
@@ -50,7 +50,7 @@ hàng đợi, gửi prompt, tải ảnh tham chiếu và tự động lưu video
 ## Yêu cầu
 
 - Google Chrome hoặc trình duyệt Chromium có hỗ trợ Manifest V3 và Side Panel.
-- Tài khoản đã đăng nhập tại [Google Flow](https://labs.google/fx/tools/flow/).
+- Tài khoản đã đăng nhập tại [Google Flow](https://flow.google.com/).
 - Thư mục mã nguồn của extension đã được giải nén đầy đủ.
 
 ## Cài đặt trên Chrome bằng Chế độ dành cho nhà phát triển
@@ -154,7 +154,8 @@ trực tiếp bên trong.
 
 - Kiểm tra extension đang được bật tại `chrome://extensions/`.
 - Tải lại extension rồi tải lại tab Google Flow.
-- Mở đúng trang `https://labs.google/...`; extension chỉ có quyền trên miền này.
+- Mở đúng trang `https://flow.google.com/...`. Extension vẫn hỗ trợ miền Flow
+  cũ tại `https://labs.google/...` trong giai đoạn Google chuyển đổi.
 
 ### Extension không tìm thấy nút hoặc khung nhập trên Flow
 

@@ -134,6 +134,22 @@ test("extracts the real video URL before the video element buffers", () => {
   assert.equal(source.earlyDetection, true);
 });
 
+test("extracts video URLs served by the current Flow domain", () => {
+  const mediaUrl =
+    "https://flow.google.com/api/trpc/media.getMediaUrlRedirect?name=current-video";
+  const source = withVideoCard(
+    {
+      cardId: "tile-current-domain",
+      url: mediaUrl,
+      readyState: 4,
+    },
+    () => getFlowVideoCardSource("tile-current-domain"),
+  );
+
+  assert.equal(source.ok, true, JSON.stringify(source));
+  assert.equal(source.url, mediaUrl);
+});
+
 test("refuses a thumbnail URL even when it is inside a video element", () => {
   const source = withVideoCard(
     {

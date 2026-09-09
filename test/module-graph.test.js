@@ -83,3 +83,11 @@ test("manifest entry points exist and no dead gateway is shipped", () => {
   // update_url belongs to a Web Store listing and warns on "Load unpacked".
   assert.equal("update_url" in manifest, false);
 });
+
+test("manifest grants access to the current and legacy Flow domains", () => {
+  const manifest = JSON.parse(
+    readFileSync(join(projectDirectory, "manifest.json"), "utf8"),
+  );
+  assert.ok(manifest.host_permissions.includes("https://flow.google.com/*"));
+  assert.ok(manifest.host_permissions.includes("https://labs.google/*"));
+});

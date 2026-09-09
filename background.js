@@ -136,6 +136,7 @@ async function handleDownloadFlowVideo(message) {
   }
   const hostAllowed =
     parsedUrl.hostname === "labs.google" ||
+    parsedUrl.hostname === "flow.google.com" ||
     parsedUrl.hostname.endsWith(".googleusercontent.com");
   const isThumbnail =
     parsedUrl.searchParams

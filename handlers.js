@@ -25,6 +25,12 @@ import {
   normalizeFrameMode,
   parsePrompts,
 } from "./prompt-parser.js";
+import {
+  FLOW_HOME_URL,
+  FLOW_TAB_QUERY_PATTERNS,
+  isFlowProjectUrl,
+  isFlowUrl,
+} from "./flow-url.js";
 
 const imagePreviewUrls = new WeakMap();
 
@@ -586,15 +592,15 @@ function handlePromptFileUpload(event) {
 
 async function focusOrOpenFlowTab() {
   try {
-    const tabs = await chrome.tabs.query({ url: "*://*/*tools/flow*" });
+    const tabs = await chrome.tabs.query({ url: FLOW_TAB_QUERY_PATTERNS });
     const target =
-      tabs.find((tab) => tab.url?.includes("/project")) ||
-      tabs.find((tab) => tab.url?.includes("/tools/flow"));
+      tabs.find((tab) => isFlowProjectUrl(tab.url)) ||
+      tabs.find((tab) => isFlowUrl(tab.url));
     if (target) {
       await chrome.tabs.update(target.id, { active: true });
       await chrome.windows.update(target.windowId, { focused: true });
     } else {
-      await chrome.tabs.create({ url: "https://labs.google/fx/tools/flow" });
+      await chrome.tabs.create({ url: FLOW_HOME_URL });
     }
   } catch {
     logMessage(i18n("log_nav_to_flow_error"), "error");

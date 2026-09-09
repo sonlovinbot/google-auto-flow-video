@@ -2,6 +2,7 @@ import { dom } from "./dom.js";
 import { state } from "./state.js";
 import { i18n } from "./i18n.js";
 import { countTransitions, normalizeFrameMode } from "./prompt-parser.js";
+import { isFlowUrl } from "./flow-url.js";
 
 const LOG_LEVEL_ICONS = {
   system: "🔵",
@@ -19,7 +20,7 @@ export async function updateInterfaceVisibility() {
       currentWindow: true,
     });
     const url = tab?.url || "";
-    const onFlowPage = url.startsWith("https://labs.google/fx/");
+    const onFlowPage = isFlowUrl(url);
 
     dom.mainInterface.style.display = onFlowPage ? "flex" : "none";
     dom.wrongPageInterface.style.display = onFlowPage ? "none" : "flex";

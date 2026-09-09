@@ -50,13 +50,13 @@ test("the bundled selector file is versioned and complete", () => {
   }
 });
 
-test("current Flow count labels and compact settings button are configurable", () => {
+test("current Flow count labels and settings trigger are configurable", () => {
   assert.equal(
     bundled.selectors.OUTPUT_COUNT_FORMATS_TEXT,
     "x{count}|{count}x",
   );
   assert.match(bundled.selectors.SETTINGS_BUTTON_XPATH, /crop_9_16/);
-  assert.match(bundled.selectors.SETTINGS_BUTTON_XPATH, /aria-haspopup='menu'/);
+  assert.match(bundled.selectors.SETTINGS_BUTTON_XPATH, /Settings trigger/);
   assert.doesNotMatch(bundled.selectors.SETTINGS_BUTTON_XPATH, /Video/);
 });
 

@@ -23,9 +23,16 @@ test("Flow settings supports projects that initially open in Image mode", () => 
   assert.match(injector, /findSettingsButton/);
   assert.match(injector, /SETTINGS_BUTTON_XPATH/);
   assert.doesNotMatch(injector, /text\.startsWith\("Video"\)/);
-  assert.match(injector, /findSettingsMenuWithTab\("Video"\)/);
-  assert.match(injector, /findSettingsMenuWithTab\("Frames"\)/);
+  assert.match(injector, /findSettingsPanelWithChoice\("Video"\)/);
+  assert.match(injector, /findSettingsPanelWithChoice\("Frames"\)/);
   assert.match(injector, /Flow đã chuyển từ Image sang Video/);
+});
+
+test("Flow settings supports the Angular CDK radio-panel rollout", () => {
+  assert.match(injector, /\.cdk-overlay-pane/);
+  assert.match(injector, /\[role="radio"\]/);
+  assert.match(injector, /aria-checked/);
+  assert.match(injector, /Omni 1\.1 Flash/);
 });
 
 test("Flow upload is dispatched once and observed through the silent window", () => {

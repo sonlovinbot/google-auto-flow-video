@@ -2,6 +2,7 @@ import { state } from "./state.js";
 import { logMessage } from "./ui.js";
 import { i18n } from "./i18n.js";
 import { isTransientInjectionError } from "./chrome-errors.js";
+import { isFlowUrl } from "./flow-url.js";
 
 export async function injectScript(func, args = []) {
   let tabId = state.flowTabId;
@@ -12,7 +13,7 @@ export async function injectScript(func, args = []) {
         active: true,
         currentWindow: true,
       });
-      if (!tab?.url?.includes("/tools/flow")) {
+      if (!isFlowUrl(tab?.url)) {
         logMessage(i18n("log_critical_error"), "error");
         return;
       }
@@ -422,6 +423,11 @@ export async function setInitialSettings(
     Array.from(root.querySelectorAll(selector)).find((element) =>
       textMatchesLabel(element.textContent, text),
     );
+  const choiceSelector = '[role="tab"], [role="radio"]';
+  const isChoiceSelected = (element) =>
+    ["aria-selected", "aria-checked", "aria-pressed"].some(
+      (attribute) => element.getAttribute(attribute) === "true",
+    );
   const activate = (element) => {
     if (!element) return null;
     element.scrollIntoView?.({ block: "center", inline: "center" });
@@ -488,7 +494,7 @@ export async function setInitialSettings(
     const tab = await waitFor(
       () =>
         labels
-          .map((label) => findByText('[role="tab"]', label, root))
+          .map((label) => findByText(choiceSelector, label, root))
           .find(Boolean),
       5000,
     );
@@ -501,7 +507,7 @@ export async function setInitialSettings(
     }
     const observedLabel = normalize(tab.textContent);
     record(step, `Đã tìm thấy "${observedLabel}".`);
-    if (tab.getAttribute("aria-selected") !== "true") {
+    if (!isChoiceSelected(tab)) {
       const activation = activate(tab);
       record(
         step,
@@ -509,7 +515,7 @@ export async function setInitialSettings(
         { activation },
       );
       const selected = await waitFor(
-        () => tab.getAttribute("aria-selected") === "true",
+        () => isChoiceSelected(tab),
         3000,
       );
       if (!selected) {
@@ -519,6 +525,7 @@ export async function setInitialSettings(
           {
             observedText: observedLabel,
             ariaSelected: tab.getAttribute("aria-selected"),
+            ariaChecked: tab.getAttribute("aria-checked"),
           },
         );
       }
@@ -529,27 +536,32 @@ export async function setInitialSettings(
 
   const modelSetupProfiles = {
     omni_flash: {
-      modelLabel: "Omni Flash",
+      modelLabel: "Omni 1.1 Flash",
+      modelAliases: ["Omni 1.1 Flash", "Omni Flash"],
       durationMode: "select",
       preferredDuration: "4s",
     },
     default: {
-      modelLabel: "Omni Flash",
+      modelLabel: "Omni 1.1 Flash",
+      modelAliases: ["Omni 1.1 Flash", "Omni Flash"],
       durationMode: "select",
       preferredDuration: "4s",
     },
     veo3_lite: {
       modelLabel: "Veo 3.1 - Lite",
+      modelAliases: ["Veo 3.1 - Lite"],
       durationMode: "model-default",
       preferredDuration: null,
     },
     veo3_fast: {
       modelLabel: "Veo 3.1 - Fast",
+      modelAliases: ["Veo 3.1 - Fast"],
       durationMode: "model-default",
       preferredDuration: null,
     },
     veo3_quality: {
       modelLabel: "Veo 3.1 - Quality",
+      modelAliases: ["Veo 3.1 - Quality"],
       durationMode: "model-default",
       preferredDuration: null,
     },
@@ -591,8 +603,12 @@ export async function setInitialSettings(
     }
     return Array.from(document.querySelectorAll("button")).find((button) => {
       const text = normalize(button.textContent);
+      const structuralTrigger =
+        button.getAttribute("aria-label") === "Settings trigger" ||
+        button.getAttribute("aria-haspopup") === "menu" ||
+        button.classList?.contains("mat-mdc-menu-trigger");
       return (
-        button.getAttribute("aria-haspopup") === "menu" &&
+        structuralTrigger &&
         (text.includes("crop_9_16") || text.includes("crop_16_9"))
       );
     });
@@ -615,11 +631,11 @@ export async function setInitialSettings(
     "Đã phát pointer/mouse events vào nút cấu hình, đang chờ menu.",
     { activation: settingsActivation },
   );
-  const findSettingsMenuWithTab = (label) =>
-    Array.from(document.querySelectorAll('[role="menu"]')).find((candidate) =>
-      findByText('[role="tab"]', label, candidate),
-    );
-  let menu = await waitFor(() => findSettingsMenuWithTab("Video"));
+  const findSettingsPanelWithChoice = (label) =>
+    Array.from(
+      document.querySelectorAll('[role="menu"], .cdk-overlay-pane'),
+    ).find((candidate) => findByText(choiceSelector, label, candidate));
+  let menu = await waitFor(() => findSettingsPanelWithChoice("Video"));
   if (!menu) {
     return fail(
       "settings-menu",
@@ -633,7 +649,7 @@ export async function setInitialSettings(
   if (!videoResult.ok) return videoResult;
   // Switching from Image to Video replaces the menu content. Re-acquire the
   // active menu instead of relying on the pre-switch node remaining mounted.
-  menu = await waitFor(() => findSettingsMenuWithTab("Frames"), 5000);
+  menu = await waitFor(() => findSettingsPanelWithChoice("Frames"), 5000);
   if (!menu) {
     return fail(
       "video-mode",
@@ -672,10 +688,18 @@ export async function setInitialSettings(
   const countLabel = countResult.label;
 
   const desiredModel = setupProfile.modelLabel;
+  const desiredModelAliases = setupProfile.modelAliases || [desiredModel];
+  const textHasDesiredModel = (text) =>
+    desiredModelAliases.some((label) => normalize(text).includes(label));
   const modelButton = await waitFor(() =>
     Array.from(menu.querySelectorAll("button")).find((button) => {
       const text = normalize(button.textContent);
-      return text.includes("Omni Flash") || text.includes("Veo 3.1");
+      return (
+        button.getAttribute("aria-label") === "Select model family" ||
+        text.includes("Omni 1.1 Flash") ||
+        text.includes("Omni Flash") ||
+        text.includes("Veo 3.1")
+      );
     }),
   );
   if (!modelButton) {
@@ -689,14 +713,14 @@ export async function setInitialSettings(
     `Model hiện tại: "${normalize(modelButton.textContent)}"; yêu cầu: "${desiredModel}".`,
   );
 
-  if (!normalize(modelButton.textContent).includes(desiredModel)) {
+  if (!textHasDesiredModel(modelButton.textContent)) {
     const modelActivation = activate(modelButton);
     record("model-menu", "Đã kích hoạt menu model.", {
       activation: modelActivation,
     });
     const modelItem = await waitFor(() =>
       Array.from(document.querySelectorAll('[role="menuitem"]')).find((item) =>
-        normalize(item.textContent).includes(desiredModel),
+        textHasDesiredModel(item.textContent),
       ),
     );
     if (!modelItem) {
@@ -711,7 +735,7 @@ export async function setInitialSettings(
       activation: optionActivation,
     });
     const modelSelected = await waitFor(
-      () => normalize(modelButton.textContent).includes(desiredModel),
+      () => textHasDesiredModel(modelButton.textContent),
       3000,
     );
     if (!modelSelected) {
@@ -724,7 +748,7 @@ export async function setInitialSettings(
   }
 
   const getDurationTabs = () =>
-    Array.from(menu.querySelectorAll('[role="tab"]'))
+    Array.from(menu.querySelectorAll(choiceSelector))
       .map((tab) => ({
         element: tab,
         text: normalize(tab.textContent),
@@ -770,10 +794,7 @@ export async function setInitialSettings(
     activation: closeActivation,
   });
   const closed = await waitFor(
-    () =>
-      !Array.from(document.querySelectorAll('[role="menu"]')).some(
-        (candidate) => normalize(candidate.textContent).includes("Frames"),
-      ),
+    () => !findSettingsPanelWithChoice("Frames"),
     3000,
   );
   if (!closed) {
@@ -2222,6 +2243,7 @@ export function getFlowVideoCardSource(cardId) {
     const parsed = new URL(source, location.href);
     const hostAllowed =
       parsed.hostname === "labs.google" ||
+      parsed.hostname === "flow.google.com" ||
       parsed.hostname.endsWith(".googleusercontent.com");
     const isThumbnail =
       parsed.searchParams

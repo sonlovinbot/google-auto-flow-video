@@ -128,6 +128,20 @@ test("thumbnail and non-Google URLs are refused before any download starts", asy
   assert.equal(chrome._downloads.length, 0);
 });
 
+test("current flow.google.com video URLs are accepted", async () => {
+  const { chrome, listeners } = createChromeStub();
+  await loadBackground(chrome, "flow-domain");
+
+  const result = await sendMessage(listeners, {
+    type: "downloadFlowVideo",
+    url: "https://flow.google.com/api/media/video.mp4",
+    filename: "Project-01/video.mp4",
+  });
+
+  assert.equal(result.success, true, JSON.stringify(result));
+  assert.equal(chrome._downloads.length, 1);
+});
+
 test("an image download never consumes the armed video capture", async () => {
   const sessionStore = new Map();
   const { chrome, listeners } = createChromeStub(sessionStore);

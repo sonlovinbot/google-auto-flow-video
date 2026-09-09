@@ -2,6 +2,7 @@ import { state } from "./state.js";
 import { logMessage } from "./ui.js";
 import { i18n } from "./i18n.js";
 import { scanForPolicyError, injectScript } from "./injector.js";
+import { isFlowProjectUrl } from "./flow-url.js";
 
 export const naturalSortCollator = new Intl.Collator(undefined, {
   numeric: true,
@@ -9,7 +10,7 @@ export const naturalSortCollator = new Intl.Collator(undefined, {
 });
 
 export function getProjectIdFromUrl(url) {
-  if (!url) return null;
+  if (!isFlowProjectUrl(url)) return null;
   const match = url.match(/project\/([a-zA-Z0-9_-]+)/);
   return match ? match[1] : null;
 }
@@ -120,7 +121,7 @@ export async function waitForTabLoad(tabId) {
           finish(new Error(chrome.runtime.lastError.message));
           return;
         }
-        if (tab?.status === "complete" && tab.url?.includes("/project/")) {
+        if (tab?.status === "complete" && isFlowProjectUrl(tab.url)) {
           finish();
         }
       });

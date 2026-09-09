@@ -1,6 +1,6 @@
 {
-  "version": 4,
-  "targetFlowUI": "Projects defaulting to Image/Nano Banana, Slate prompt editor, x1-x4 output tabs, Omni Flash + Veo 3.1 model menu, Start/End frame slots (2026-08-09)",
+  "version": 5,
+  "targetFlowUI": "flow.google.com Angular CDK settings panel with radio controls, Omni 1.1 Flash + Veo 3.1, Start/End frame slots (2026-09-09)",
   "note": "Flow is a third-party UI that changes without notice. When automation stops finding a control, update the matching entry here — or set chrome.storage.local.selectorOverride to an object with only the keys you want to change; it is merged over this file, so you never need to copy the whole set.",
   "textNote": "The *_TEXT entries are the visible labels the injected script matches on, not XPaths. FRAME_TRIGGER_END_TEXT is the newest and least battle-tested: if last-frame attach fails with LAST_FRAME_TRIGGER_MISSING, read the real label out of the failure log's composerTexts and set it here.",
   "deprecated": {
@@ -24,7 +24,7 @@
     "HIDDEN_FILE_INPUT_XPATH": "//input[@type='file' and (contains(@accept, 'image') or not(@accept))]",
     "UPLOAD_SPINNER_XPATH": "//*[contains(normalize-space(text()), '%') or normalize-space(text())='progress_activity']",
     "IMAGE_POLICY_ERROR_POPUP_XPATH": "//*[@data-sonner-toast and contains(translate(normalize-space(.), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'policy')]",
-    "SETTINGS_BUTTON_XPATH": "//button[@aria-haspopup='menu' and (contains(normalize-space(.), 'crop_9_16') or contains(normalize-space(.), 'crop_16_9'))]",
+    "SETTINGS_BUTTON_XPATH": "//button[(@aria-label='Settings trigger' or @aria-haspopup='menu' or contains(@class, 'mat-mdc-menu-trigger')) and (contains(normalize-space(.), 'crop_9_16') or contains(normalize-space(.), 'crop_16_9'))]",
     "MODEL_SELECTION_BUTTON_XPATH": "//button[contains(normalize-space(.), 'Omni Flash') or contains(normalize-space(.), 'Veo 3.1')]",
     "MODEL_OMNI_FLASH_XPATH": "//*[@role='menuitem' and contains(normalize-space(.), 'Omni Flash')]",
     "MODEL_VEO_3_LITE_XPATH": "//*[@role='menuitem' and contains(normalize-space(.), 'Veo 3.1 - Lite')]",
